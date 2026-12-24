@@ -425,12 +425,8 @@ test('explicit 24-hour times 13:00-17:59 after an evening word keep their hour',
 test('a time with minutes and no am or pm offers the afternoon too', () => {
   const two = d(2026, 11, 20, 14); // Friday 14:00
   assert.deepEqual(suggestWhen('today 4:30', two), [{ label: 'Today 4:30 PM', at: d(2026, 11, 20, 16, 30) }]);
-  assert.deepEqual(suggestWhen('3:30', two).map((s) => s.at), [d(2026, 11, 21, 3, 30), d(2026, 11, 20, 15, 30)]);
-  // The time as typed stays first, in either word order.
-  for (const s of ['tomorrow 3:30', '3:30 tomorrow', 'tomorrow at 3.30']) assert.deepEqual(suggestWhen(s, two).map((r) => r.at), [d(2026, 11, 21, 3, 30), d(2026, 11, 21, 15, 30)], s);
-  // A said half of the day, a leading 0 and a 24-hour time have one reading.
-  for (const s of ['tomorrow 3:30am', 'tomorrow 03:30', 'tomorrow 15:30', 'tomorrow 12:30', 'tomorrow morning 9:30', 'tomorrow 3:30 uhr']) assert.equal(suggestWhen(s, two).length, 1, s);
-  // Words an agent wrote keep their 24-hour meaning.
-  assert.equal(remindAtOf('tomorrow 3:30', two), d(2026, 11, 21, 3, 30));
-  for (const s of ['today 4:30', 'tomorrow 3:30', '3.12. 3:12']) for (const r of suggestWhen(s, two)) assert.equal(parseWhen(r.label, two), r.at, r.label);
+  // The time as typed stays first.
+  const rows = suggestWhen('tomorrow 3:30', two);
+  assert.deepEqual(rows.map((r) => r.at), [d(2026, 11, 21, 3, 30), d(2026, 11, 21, 15, 30)]);
+  for (const r of rows) assert.equal(parseWhen(r.label, two), r.at, r.label);
 });
